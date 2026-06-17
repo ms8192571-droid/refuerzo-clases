@@ -1,0 +1,29 @@
+C008 | ANÃLISIS â€” clases vs funciones libres
+Lee el siguiente cÃ³digo y responde las preguntas:
+
+  // VersiÃ³n A: con funciones libres
+  double areaCirculo(double r) { return 3.14159 * r * r; }
+  double periCirculo(double r) { return 2 * 3.14159 * r;  }
+
+  // VersiÃ³n B: con clase
+  class Circulo {
+  public:
+      double radio;
+      double area()       { return 3.14159 * radio * radio; }
+      double perimetro()  { return 2 * 3.14159 * radio;     }
+  };
+
+  a) Â¿CuÃ¡l es la diferencia entre llamar areaCirculo(5.0)
+     y crear un Circulo con radio=5 y llamar c.area()?
+  b) Si tienes 100 cÃ­rculos distintos, Â¿cuÃ¡l versiÃ³n
+     es mÃ¡s fÃ¡cil de manejar? Â¿Por quÃ©?
+  c) Â¿QuÃ© pasa en la versiÃ³n A si necesitas pasar el radio
+     a 10 funciones distintas?
+
+  Tu respuesta:
+
+a) En la versión A se debe pasar el radio como parámetro cada vez que se llama a la función. En la versión B el radio queda almacenado dentro del objeto y se usa directamente con c.area().
+
+b) La versión B es más fácil de manejar porque cada círculo tiene sus propios datos y métodos, lo que permite organizar mejor el programa cuando existen muchos objetos.
+
+c) En la versión A habría que pasar el radio a las 10 funciones cada vez que se llamen, haciendo el código más repetitivo y menos práctico.

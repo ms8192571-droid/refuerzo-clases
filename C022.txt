@@ -1,0 +1,38 @@
+C022 | TRAZA â€” const en mÃ©todos
+RESUELVE A MANO. Â¿QuÃ© lÃ­neas producen ERROR DE COMPILACIÃ“N
+y cuÃ¡les son correctas?
+
+  class Caja {
+  private:
+      int contenido;
+  public:
+      Caja(int c) : contenido(c) {}
+
+      int  getContenido() const { return contenido; }
+      void setContenido(int c)  { contenido = c;    }
+
+      // Â¿Este mÃ©todo compila?
+      int getDoble() const {
+          contenido = contenido * 2;   // lÃ­nea A
+          return contenido;            // lÃ­nea B
+      }
+  };
+
+  int main() {
+      Caja c(10);
+      const Caja fija(99);
+
+      cout << c.getContenido();    // lÃ­nea C
+      c.setContenido(20);          // lÃ­nea D
+      cout << fija.getContenido(); // lÃ­nea E
+      fija.setContenido(50);       // lÃ­nea F
+  }
+
+  Indica para cada lÃ­nea marcada: Â¿compila? Â¿por quÃ©?
+
+Línea A: No compila porque un método const no puede modificar contenido.
+Línea B: Sí compila porque solo retorna el valor de contenido.
+Línea C: Sí compila porque getContenido() puede llamarse desde un objeto normal.
+Línea D: Sí compila porque c no es constante y puede modificarse.
+Línea E: Sí compila porque getContenido() es const y puede usarse con objetos const.
+Línea F: No compila porque fija es const y setContenido() modifica el objeto.
