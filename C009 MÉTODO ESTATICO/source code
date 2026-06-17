@@ -1,0 +1,98 @@
+/* C009 | Clase con método estÃ¡tico
+
+  class MiClase {
+  public:
+      int atributo;        // pertenece a cada instancia
+      static int contador; // pertenece a la CLASE (una sola copia)
+
+      void metodoNormal() {
+          atributo++;       // OK: tiene this
+      }
+
+      static void metodoEstatico() {
+          // atributo++;    ERROR: no tiene this, no sabe quÃ© instancia
+          contador++;       // OK: contador es de la clase, no instancia
+      }
+  };
+
+  MiClase::metodoEstatico();  // sin crear objeto
+  MiClase obj;
+  obj.metodoEstatico();       // tambiÃ©n vÃ¡lido pero menos claro
+
+Crea la clase Matematica con mÃ©todos estÃ¡ticos SOLAMENTE:
+  static int maximo(int a, int b)
+  static int minimo(int a, int b)
+  static bool esPrimo(int n)
+  static double potencia(double base, int exp)
+
+En main usa los cuatro mÃ©todos sin instanciar la clase.
+
+Entrada: (hardcodeado)
+Salida esperada:
+  Maximo(8, 3): 8
+  Minimo(8, 3): 3
+  Es primo 7: SI
+  Es primo 9: NO
+  2 elevado a 10: 1024.00 */ 
+  
+#include <iostream>
+using namespace std;
+
+class Matematica {
+public:
+    static int maximo(int a, int b) {
+        if (a > b)
+            return a;
+        return b;
+    }
+
+    static int minimo(int a, int b) {
+        if (a < b)
+            return a;
+        return b;
+    }
+
+    static bool esPrimo(int n) {
+        if (n <= 1)
+            return false;
+
+        for (int i = 2; i < n; i++) {
+            if (n % i == 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    static double potencia(double base, int exp) {
+        double resultado = 1;
+
+        for (int i = 1; i <= exp; i++) {
+            resultado *= base;
+        }
+
+        return resultado;
+    }
+};
+
+int main() {
+    cout << "Maximo(8, 3): " << Matematica::maximo(8, 3) << endl;
+    cout << "Minimo(8, 3): " << Matematica::minimo(8, 3) << endl;
+    cout << "Es primo 7: ";
+
+    if (Matematica::esPrimo(7))
+        cout << "SI" << endl;
+    else
+        cout << "NO" << endl;
+
+    cout << "Es primo 9: ";
+
+    if (Matematica::esPrimo(9))
+        cout << "SI" << endl;
+    else
+        cout << "NO" << endl;
+
+    cout << "2 elevado a 10: " << Matematica::potencia(2, 10) << endl;
+
+    return 0;
+}
