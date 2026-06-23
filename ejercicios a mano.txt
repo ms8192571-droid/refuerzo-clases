@@ -1,0 +1,267 @@
+032 | protected vs private
+ANÁLISIS — Lee el siguiente código e identifica qué líneas
+producen ERROR DE COMPILACIÓN y por qué:
+
+  class Figura {
+  private:
+      string tipo;       // atributo privado
+  protected:
+      double area;       // atributo protegido
+  public:
+      Figura(string t) : tipo(t), area(0) {}
+      string getTipo() const { return tipo; }
+  };
+
+  class Cuadrado : public Figura {
+  private:
+      double lado;
+  public:
+      Cuadrado(double l) : Figura("cuadrado"), lado(l) {
+          area = lado * lado;  // línea A
+          tipo = "cuadrado2";  // línea B
+      }
+      void imprimir() const {
+          cout << getTipo() << ": " << area << endl;  // línea C
+          cout << tipo << endl;                        // línea D
+      }
+  };
+
+  int main() {
+      Cuadrado c(5.0);
+      cout << c.area;      // línea E
+      cout << c.getTipo(); // línea F
+  }
+
+  Indica para cada línea: ¿compila? ¿por qué?
+Línea A: Sí compila, porque area es un atributo protected y puede ser accedido desde la clase derivada Cuadrado.
+Línea B: No compila, porque tipo es un atributo private de Figura y no puede ser accedido desde Cuadrado.
+Línea C: Sí compila, porque getTipo() es public y area es protected, ambos accesibles desde Cuadrado.
+Línea D: No compila, porque tipo es private y no puede ser accedido directamente por la clase derivada.
+Línea E: No compila, porque area es protected y no puede ser accedido desde main().
+Línea F: Sí compila, porque getTipo() es un método public y puede ser llamado desde main().
+
+
+C036 | TRAZA — herencia con constructores con parámetros
+RESUELVE A MANO: ¿qué imprime este programa?
+
+  class A {
+  public:
+      int x;
+      A(int v) : x(v) {
+          cout << "A(" << x << ")" << endl;
+      }
+      ~A() { cout << "~A(" << x << ")" << endl; }
+  };
+
+  class B : public A {
+  public:
+      int y;
+      B(int v1, int v2) : A(v1), y(v2) {
+          cout << "B(" << x << "," << y << ")" << endl;
+      }
+      ~B() { cout << "~B(" << x << "," << y << ")" << endl; }
+  };
+
+  class C : public B {
+  public:
+      int z;
+      C(int v1, int v2, int v3) : B(v1, v2), z(v3) {
+          cout << "C(" << x << "," << y << "," << z << ")" << endl;
+      }
+      ~C() { cout << "~C(" << x<<","<<y<<","<<z<<")" << endl; }
+  };
+
+  int main() {
+      C obj(1, 2, 3);
+      return 0;
+  }
+
+Escribe la salida A MANO en orden:
+  11: A(1)
+2: B(1,2)
+3: C(1,2,3)
+4: ~C(1,2,3)
+5: ~B(1,2)
+6: ~A(1)
+
+
+
+
+039 | ANÁLISIS — cuándo usar herencia
+Lee las siguientes situaciones y decide en cada caso si
+herencia es la solución correcta. Justifica.
+
+  a) Tienes clases Auto y Camion. Ambas tienen marca, anio,
+     velocidadMax y métodos arrancar() y frenar().
+     ¿Deberían heredar de una clase Vehiculo?
+
+  b) Tienes clases Perro y Mesa. Ambas tienen un atributo
+     peso. ¿Deberían heredar de una clase ConPeso?
+
+  c) Tienes clase Circulo y clase Cuadrado. Ambas calculan
+     área y perímetro. ¿Deberían heredar de Figura?
+
+  d) Tienes clase Manager y clase Empleado. Manager tiene
+     todos los datos de Empleado más algunos adicionales.
+     ¿Manager debería heredar de Empleado?
+
+  Tu respuesta:
+a) Sí, Auto y Camión comparten atributos y métodos, por eso es correcto usar herencia de Vehiculo.
+b) No, Solo comparten un atributo (peso), no existe relación “es un”, no se usa herencia.
+c) Sí, Círculo y Cuadrado son tipos de Figura y comparten métodos como área y perímetro.
+d) No, Manager no debería heredar de Empleado; es mejor composición porque no es una relación directa “es un empleado”.
+
+
+041 | El problema sin virtual — TRAZA
+RESUELVE A MANO. ¿Qué imprime cada versión?
+
+  // VERSION A — sin virtual
+  class Base {
+  public:
+      void mostrar() { cout << "Base" << endl; }
+  };
+  class Derivada : public Base {
+  public:
+      void mostrar() { cout << "Derivada" << endl; }
+  };
+
+  // VERSION B — con virtual
+  class BaseV {
+  public:
+      virtual void mostrar() { cout << "BaseV" << endl; }
+  };
+  class DerivadaV : public BaseV {
+  public:
+      void mostrar() override { cout << "DerivadaV" << endl; }
+  };
+
+  int main() {
+      Base*     p1 = new Derivada();
+      BaseV*    p2 = new DerivadaV();
+
+      p1->mostrar();   // línea A
+      p2->mostrar();   // línea B
+
+      delete p1; delete p2;
+  }
+
+  Línea A imprime: Base. Porque mostrar() NO es virtual en Base, entonces se resuelve en t iempo de compilación usando el tipo del puntero (Base*), no el objeto real.
+
+  Línea B imprime: DerivadaV. Porque mostrar() es virtual en BaseV, entonces se aplica   polimorfismo y se ejecuta la versión de la clase real del objeto (DerivadaV).
+
+
+
+C043 | override y virtual — diferencias
+ANÁLISIS: Lee el siguiente código e indica qué problema tiene.
+
+  class Animal {
+  public:
+      virtual void hacerSonido() { cout << "..." << endl; }
+  };
+
+  class Perro : public Animal {
+  public:
+      // Versión A:
+      void hacerSonido() { cout << "Guau!" << endl; }
+
+      // Versión B:
+      void hacerSonido() override { cout << "Guau!" << endl; }
+
+      // Versión C:
+      virtual void hacerSonido() { cout << "Guau!" << endl; }
+
+      // Versión D — error tipográfico:
+      void hacerSonidos() override { cout << "Guau!" << endl; }
+  };
+
+  a) ¿Cuál es la diferencia entre A y B?
+
+En A no hay verificación del compilador. En B sí: override obliga a que realmente esté sobreescribiendo un método de la clase base.
+
+  b) ¿Por qué D daría error de compilación?
+
+D da error porque el nombre del método es distinto (hacerSonidos ≠ hacerSonido), entonces no está sobrescribiendo nada y override falla.
+
+  c) ¿Es necesario repetir virtual en la versión C?
+
+o es necesario repetir virtual en C, porque una vez que un método es virtual en la clase base, sigue siéndolo en las derivadas.
+
+
+
+C044 | Destructor virtual — por qué importa
+TRAZA — predice qué pasa con y sin destructor virtual:
+
+  class Base {
+  public:
+      Base()  { cout << "Base creada"    << endl; }
+      ~Base() { cout << "Base destruida" << endl; }  // NO virtual
+  };
+  class Derivada : public Base {
+  public:
+      Derivada()  { cout << "Derivada creada"    << endl; }
+      ~Derivada() { cout << "Derivada destruida" << endl; }
+  };
+
+  int main() {
+      Base* p = new Derivada();
+      delete p;
+      return 0;
+  }
+
+  a) ¿Qué imprime este programa (sin virtual)?
+
+Base creada
+Derivada creada
+Base destruida
+
+b) ¿Qué destructor NO se llama? ¿Qué consecuencia tiene?
+
+No se llama el destructor de Derivada.
+Consecuencia: posible fuga de memoria o recursos sin liberar correctamente.
+
+c) ¿Qué cambio de UNA SOLA PALABRA arregla el problema?
+Se arregla cambiando UNA palabra:
+virtual ~Base() { cout << "Base destruida" << endl; }
+Implementa ambas versiones y verifica.
+
+
+
+047 | TRAZA — despacho dinámico complejo
+RESUELVE A MANO antes de implementar:
+
+  class A {
+  public:
+      virtual void f() { cout << "A::f" << endl; }
+      void g()         { cout << "A::g" << endl; }
+  };
+  class B : public A {
+  public:
+      void f() override { cout << "B::f" << endl; }
+      void g()          { cout << "B::g" << endl; }
+  };
+  class C : public B {
+  public:
+      void f() override { cout << "C::f" << endl; }
+  };
+
+  int main() {
+      A* p1 = new B();
+      A* p2 = new C();
+      B* p3 = new C();
+
+      p1->f();   // línea 1
+      p1->g();   // línea 2
+      p2->f();   // línea 3
+      p2->g();   // línea 4
+      p3->f();   // línea 5
+      p3->g();   // línea 6
+
+      delete p1; delete p2; delete p3;
+  }
+
+Línea 1: B::f
+Línea 2: A::g
+Línea 3: C::f
+Línea 4: A::g
+Línea 5: C::f
+Línea 6: B::g
